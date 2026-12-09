@@ -1,6 +1,3 @@
-# K40S 刷 LineageOS 系统
-
-
 
 > **背景**：闲置的 Redmi K40S 默认升级到澎湃 OS 1 后有些卡顿，记录一下绕过官方限制解锁 Bootloader 并刷入 LineageOS 的流程。
 
