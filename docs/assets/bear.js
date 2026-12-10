@@ -85,22 +85,15 @@
             return;
         }
 
-        // Tag / search page
+        // Tag page (keep hidden input so Gmeek's setClassDisplay does not throw)
         const tagTitle = header.querySelector(".tagTitle");
         if (tagTitle) {
-            const bar = el("div", { class: "bear-tag-bar" });
-            bar.appendChild(tagTitle);
-            const search = header.querySelector(".subnav-search");
-            if (search) {
-                search.querySelector(".subnav-search-input")?.addEventListener("keydown", (e) => {
-                    if (e.key === "Enter" && typeof window.searchShow === "function") {
-                        e.preventDefault();
-                        window.searchShow();
-                    }
-                });
-                bar.appendChild(search);
+            const searchInput = header.querySelector(".subnav-search-input");
+            content.prepend(tagTitle);
+            if (searchInput) {
+                searchInput.hidden = true;
+                content.appendChild(searchInput);
             }
-            content.prepend(bar);
             buildHeader(header, siteTitle, "tag");
             return;
         }

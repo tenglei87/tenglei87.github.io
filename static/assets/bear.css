@@ -108,7 +108,7 @@ html body .title-left a.blogTitle:hover {
 }
 
 /* Homepage Intro & Post List */
-html body #content > div:first-child:not(.markdown-body, #taglabel, .bear-post-header, .bear-tag-bar) {
+html body #content > div:first-child:not(.markdown-body, #taglabel, .bear-post-header) {
     margin: 0 0 24px !important;
     color: var(--bear-heading);
     font-weight: 600;
@@ -357,63 +357,13 @@ html body #comments {
     margin-top: 32px;
 }
 
-/* Tag / Search Page */
-.bear-tag-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 18px;
-}
-
+/* Tag Page */
 html body .tagTitle {
-    margin: 0;
+    display: block;
+    margin: 0 0 18px;
     font-size: 1.35em !important;
     font-weight: 700;
     color: var(--bear-heading);
-}
-
-html body .subnav-search {
-    display: flex;
-    width: auto !important;
-    margin: 0 !important;
-}
-
-html body .subnav-search-icon {
-    display: none;
-}
-
-html body .subnav-search-input,
-html body .subnav-search button {
-    height: 32px !important;
-    border: 1px solid var(--bear-border) !important;
-    color: var(--bear-text) !important;
-    font-size: 0.9em;
-    box-shadow: none !important;
-}
-
-html body .subnav-search-input {
-    width: 180px !important;
-    padding: 4px 10px !important;
-    border-radius: 4px 0 0 4px !important;
-    background: transparent !important;
-}
-
-html body .subnav-search-input:focus {
-    outline: none;
-    border-color: var(--bear-link) !important;
-}
-
-html body .subnav-search button {
-    padding: 4px 12px !important;
-    border-left: none !important;
-    border-radius: 0 4px 4px 0 !important;
-    background: var(--bear-pill-bg) !important;
-}
-
-html body .subnav-search button:hover {
-    color: var(--bear-link) !important;
 }
 
 html body #taglabel {
@@ -497,10 +447,5 @@ html body #footer a:hover {
 
     html body nav.SideNav .listLabels {
         flex: none;
-    }
-
-    .bear-tag-bar {
-        flex-direction: column;
-        align-items: flex-start;
     }
 }
