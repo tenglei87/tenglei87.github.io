@@ -58,8 +58,7 @@ html body .markdown-body a:hover {
 html body hr,
 html body #postBody hr {
     border: 0;
-    border-top: 1px dashed var(--bear-border);
-    background: transparent;
+    border-top: 1px solid var(--bear-border);
     height: 0;
     margin: 24px 0;
 }
@@ -111,7 +110,8 @@ html body .title-left a.blogTitle:hover {
 /* Homepage Intro & Post List */
 html body #content > div:first-child:not(.markdown-body, #taglabel, .bear-post-header, .bear-tag-bar) {
     margin: 0 0 24px !important;
-    line-height: 1.65;
+    color: var(--bear-heading);
+    font-weight: 600;
 }
 
 html body nav.SideNav {
@@ -231,8 +231,8 @@ html body .markdown-body {
 }
 
 html body #postBody {
-    padding-bottom: 28px;
-    border-bottom: 1px dashed var(--bear-border) !important;
+    padding-bottom: 0;
+    border-bottom: none;
 }
 
 html body .markdown-body :is(h1, h2, h3, h4, h5, h6) {
@@ -458,8 +458,6 @@ html body .notFind {
 /* Footer */
 html body #footer {
     margin-top: 48px;
-    padding: 20px 0 8px;
-    border-top: 1px dashed var(--bear-border);
     text-align: center;
     font-size: 0.85em;
     color: var(--bear-muted);
