@@ -1,7 +1,6 @@
 /* Bear Blog (herman.bearblog.dev) minimalist theme for Gmeek */
 
-:root,
-html[data-color-mode="light"] {
+:root {
     --bear-width: 720px;
     --bear-font-main: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", Verdana, sans-serif;
     --bear-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
@@ -16,36 +15,6 @@ html[data-color-mode="light"] {
     --bear-border: #e5e5e5;
     --bear-blockquote: #555555;
     --bear-pill-bg: #f6f8fa;
-}
-
-html[data-color-mode="dark"] {
-    --bear-bg: #01242e;
-    --bear-heading: #eeeeee;
-    --bear-text: #dddddd;
-    --bear-muted: #8fa9b2;
-    --bear-link: #8cc2dd;
-    --bear-visited: #a58fe0;
-    --bear-code-bg: #00171f;
-    --bear-code-text: #dddddd;
-    --bear-border: #173a45;
-    --bear-blockquote: #cccccc;
-    --bear-pill-bg: #06303d;
-}
-
-@media (prefers-color-scheme: dark) {
-    html[data-color-mode="auto"] {
-        --bear-bg: #01242e;
-        --bear-heading: #eeeeee;
-        --bear-text: #dddddd;
-        --bear-muted: #8fa9b2;
-        --bear-link: #8cc2dd;
-        --bear-visited: #a58fe0;
-        --bear-code-bg: #00171f;
-        --bear-code-text: #dddddd;
-        --bear-border: #173a45;
-        --bear-blockquote: #cccccc;
-        --bear-pill-bg: #06303d;
-    }
 }
 
 /* Base Layout */
@@ -111,13 +80,6 @@ html body #header > .title-right {
     display: none !important;
 }
 
-.bear-header-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
 .bear-site-title,
 html body .title-left a.blogTitle {
     color: var(--bear-heading);
@@ -126,6 +88,7 @@ html body .title-left a.blogTitle {
     font-weight: 700;
     line-height: 1.25;
     margin: 0;
+    align-self: flex-start;
 }
 
 .bear-site-title:hover,
@@ -143,23 +106,6 @@ html body .title-left a.blogTitle:hover {
 .bear-nav a[aria-current="page"] {
     color: var(--bear-heading);
     font-weight: 600;
-}
-
-.bear-theme-btn {
-    display: inline-flex;
-    padding: 6px !important;
-    margin: 0 !important;
-    border: none !important;
-    border-radius: 6px;
-    background: transparent !important;
-    line-height: 1;
-    opacity: 0.78;
-    transition: opacity 0.15s, background-color 0.15s;
-}
-
-.bear-theme-btn:hover {
-    opacity: 1;
-    background: var(--bear-pill-bg) !important;
 }
 
 /* Homepage Intro & Post List */

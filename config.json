@@ -4,5 +4,8 @@
     "avatarUrl":"https://github.githubassets.com/favicons/favicon.svg",
     "GMEEK_VERSION":"last",
     "homeUrl":"https://pig.name",
+    "themeMode":"fix",
+    "nightTheme":"github-light",
+    "showPostSource":0,
     "allHead":"<link rel='stylesheet' href='/assets/bear.css'><script defer src='/assets/bear.js'></script>"
 }

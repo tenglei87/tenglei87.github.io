@@ -18,15 +18,8 @@
         }
     };
 
-    function buildHeader(header, { siteTitle, themeBtn, active, extraLinks = [] }) {
-        const top = el("div", { class: "bear-header-top" });
-        top.appendChild(el("a", { class: "bear-site-title", href: "/" }, siteTitle));
-        if (themeBtn) {
-            themeBtn.classList.add("bear-theme-btn");
-            top.appendChild(themeBtn);
-        }
-
-        const nav = el("nav", { class: "bear-nav", "aria-label": "Site navigation" });
+    function buildHeader(header, siteTitle, active, extraLinks = []) {
+        const nav = el("nav", { class: "bear-nav" });
         const links = [
             { label: "Home", href: "/", current: active === "home" },
             { label: "Tags", href: "/tag.html#All", current: active === "tag" },
@@ -41,8 +34,7 @@
                 rel: external ? "noopener noreferrer" : null
             }, label));
         }
-
-        header.replaceChildren(top, nav);
+        header.replaceChildren(el("a", { class: "bear-site-title", href: "/" }, siteTitle), nav);
     }
 
     function addPostMeta(postHeader, postBody) {
@@ -77,7 +69,6 @@
         const content = document.getElementById("content");
         if (!header || !content) return;
 
-        const themeBtn = document.getElementById("themeSwitch")?.closest("a") || null;
         const siteTitle =
             header.querySelector(".blogTitle")?.textContent.trim() ||
             document.querySelector("#footer1 a")?.textContent.trim() ||
@@ -86,17 +77,10 @@
         // Post page
         const postTitle = header.querySelector("h1.postTitle");
         if (postTitle) {
-            const issueUrl = document.getElementById("pathIssue")?.closest("a")?.getAttribute("href");
             const postHeader = el("div", { class: "bear-post-header" });
             postHeader.appendChild(postTitle);
             content.prepend(postHeader);
-
-            buildHeader(header, {
-                siteTitle,
-                themeBtn,
-                active: "post",
-                extraLinks: issueUrl ? [{ label: "GitHub", href: issueUrl, external: true }] : []
-            });
+            buildHeader(header, siteTitle, "post");
             addPostMeta(postHeader, document.getElementById("postBody"));
             return;
         }
@@ -117,19 +101,18 @@
                 bar.appendChild(search);
             }
             content.prepend(bar);
-            buildHeader(header, { siteTitle, themeBtn, active: "tag" });
+            buildHeader(header, siteTitle, "tag");
             return;
         }
 
         // Homepage: keep any custom Gmeek exlink / singlePage links
-        const extraLinks = Array.from(header.querySelectorAll(".title-right > a"))
-            .filter((a) => a !== themeBtn && a.id !== "buttonSearch" && a.id !== "buttonRSS" && a.getAttribute("href"))
+        const extraLinks = Array.from(header.querySelectorAll(".title-right > a[href]"))
+            .filter((a) => a.id !== "buttonSearch" && a.id !== "buttonRSS")
             .map((a) => ({
                 label: a.getAttribute("title") || a.textContent.trim() || "Link",
                 href: a.getAttribute("href"),
                 external: a.getAttribute("target") === "_blank"
             }));
-
-        buildHeader(header, { siteTitle, themeBtn, active: "home", extraLinks });
+        buildHeader(header, siteTitle, "home", extraLinks);
     });
 })();
