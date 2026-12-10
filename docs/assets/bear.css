@@ -11,7 +11,6 @@
     --bear-link: #3273dc;
     --bear-visited: #8b6fcb;
     --bear-code-bg: #f2f2f2;
-    --bear-code-text: #222222;
     --bear-border: #e5e5e5;
     --bear-blockquote: #555555;
     --bear-pill-bg: #f6f8fa;
@@ -20,7 +19,6 @@
 /* Base Layout */
 html {
     background-color: var(--bear-bg);
-    color: var(--bear-text);
 }
 
 html body {
@@ -39,7 +37,6 @@ html body {
 }
 
 html body :is(h1, h2, h3, h4, h5, h6, strong, b) {
-    font-family: var(--bear-font-main);
     color: var(--bear-heading);
 }
 
@@ -118,9 +115,7 @@ html body nav.SideNav {
     min-width: 0 !important;
     padding: 0 !important;
     border: none !important;
-    border-radius: 0 !important;
     background: transparent !important;
-    box-shadow: none !important;
 }
 
 html body nav.SideNav .SideNav-icon,
@@ -137,7 +132,6 @@ html body nav.SideNav .SideNav-item {
     padding: 5px 0 !important;
     border: none !important;
     background: transparent !important;
-    box-shadow: none !important;
     text-decoration: none !important;
 }
 
@@ -261,7 +255,7 @@ html body .markdown-body :is(code, tt) {
     padding: 2px 5px;
     border-radius: 3px;
     background-color: var(--bear-code-bg);
-    color: var(--bear-code-text);
+    color: var(--bear-heading);
     font-family: var(--bear-font-mono);
     font-size: 0.9em;
 }
@@ -272,7 +266,7 @@ html body .markdown-body .highlight pre {
     border: 1px solid var(--bear-border);
     border-radius: 4px;
     background-color: var(--bear-code-bg);
-    color: var(--bear-code-text);
+    color: var(--bear-heading);
     font-family: var(--bear-font-mono);
     font-size: 0.88em;
     line-height: 1.55;
@@ -325,11 +319,11 @@ html body .markdown-body img {
     font-size: 0.9em;
 }
 
-html body .bear-post-tags a {
+.bear-post-tags a {
     color: var(--bear-muted);
 }
 
-html body .bear-post-tags a:hover {
+.bear-post-tags a:hover {
     color: var(--bear-link);
 }
 
@@ -359,7 +353,7 @@ html body #comments {
 
 /* Tag Page */
 html body .tagTitle {
-    display: block;
+    display: block !important;
     margin: 0 0 18px;
     font-size: 1.35em !important;
     font-weight: 700;
@@ -430,7 +424,7 @@ html body #footer a:hover {
         padding: 20px 16px 36px;
     }
 
-    html body :is(.blogTitle, .tagTitle, .LabelTime) {
+    html body .LabelTime {
         display: inline-block !important;
     }
 
