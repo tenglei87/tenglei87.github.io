@@ -1,5 +1,3 @@
-# 把 Gmeek 博客改成 Bear Blog 风格：完整修改记录
-
 我的博客 [Pig Blog](https://pig.name) 用 [Gmeek](https://github.com/Meekdai/Gmeek) 搭建：文章写在 GitHub Issues 里，GitHub Actions 自动生成静态页面，部署到 GitHub Pages。
 
 Gmeek 默认是 GitHub Primer 风格，头像、图标按钮、彩色标签都有。我更喜欢 [Bear Blog](https://bearblog.dev) 那种几乎只有文字的页面，所以前后改了一天，记录如下。

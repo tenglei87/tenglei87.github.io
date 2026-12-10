@@ -7,13 +7,9 @@
     <link href='https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/Primer/21.0.7/primer.css' rel='stylesheet' />
     <link rel='stylesheet' href='/assets/bear.css'><script defer src='/assets/bear.js'></script>
     <link rel="icon" href="https://github.githubassets.com/favicons/favicon.svg">
-<meta name="description" content="# 把 Gmeek 博客改成 Bear Blog 风格：完整修改记录
-
-我的博客 [Pig Blog](https://pig.name) 用 [Gmeek](https://github.com/Meekdai/Gmeek) 搭建：文章写在 GitHub Issues 里，GitHub Actions 自动生成静态页面，部署到 GitHub Pages。">
+<meta name="description" content="我的博客 [Pig Blog](https://pig.name) 用 [Gmeek](https://github.com/Meekdai/Gmeek) 搭建：文章写在 GitHub Issues 里，GitHub Actions 自动生成静态页面，部署到 GitHub Pages。">
 <meta property="og:title" content="把 Gmeek 博客改成 Bear Blog 风格：完整修改记录">
-<meta property="og:description" content="# 把 Gmeek 博客改成 Bear Blog 风格：完整修改记录
-
-我的博客 [Pig Blog](https://pig.name) 用 [Gmeek](https://github.com/Meekdai/Gmeek) 搭建：文章写在 GitHub Issues 里，GitHub Actions 自动生成静态页面，部署到 GitHub Pages。">
+<meta property="og:description" content="我的博客 [Pig Blog](https://pig.name) 用 [Gmeek](https://github.com/Meekdai/Gmeek) 搭建：文章写在 GitHub Issues 里，GitHub Actions 自动生成静态页面，部署到 GitHub Pages。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://pig.name/post/ba-%20Gmeek%20-bo-ke-gai-cheng-%20Bear%20Blog%20-feng-ge-%EF%BC%9A-wan-zheng-xiu-gai-ji-lu.html">
 <meta property="og:image" content="https://github.githubassets.com/favicons/favicon.svg">
@@ -78,8 +74,7 @@ body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;
 </div>
 </div>
     <div id="content">
-<div class="markdown-body" id="postBody"><h1>把 Gmeek 博客改成 Bear Blog 风格：完整修改记录</h1>
-<p>我的博客 <a href="https://pig.name" rel="nofollow">Pig Blog</a> 用 <a href="https://github.com/Meekdai/Gmeek">Gmeek</a> 搭建：文章写在 GitHub Issues 里，GitHub Actions 自动生成静态页面，部署到 GitHub Pages。</p>
+<div class="markdown-body" id="postBody"><p>我的博客 <a href="https://pig.name" rel="nofollow">Pig Blog</a> 用 <a href="https://github.com/Meekdai/Gmeek">Gmeek</a> 搭建：文章写在 GitHub Issues 里，GitHub Actions 自动生成静态页面，部署到 GitHub Pages。</p>
 <p>Gmeek 默认是 GitHub Primer 风格，头像、图标按钮、彩色标签都有。我更喜欢 <a href="https://bearblog.dev" rel="nofollow">Bear Blog</a> 那种几乎只有文字的页面，所以前后改了一天，记录如下。</p>
 <h2>一、思路：不动 Gmeek 源码，只做"外挂"</h2>
 <p>Gmeek 每次构建时会重新拉取官方最新版本，直接改它的模板，下次构建就会被覆盖。好在它提供了两个口子：</p>
