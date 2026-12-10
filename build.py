@@ -6,6 +6,7 @@ Usage: GITHUB_TOKEN=xxx python build.py   (token optional for public repos)
 import html
 import json
 import os
+import re
 import shutil
 import urllib.parse
 import urllib.request
@@ -24,7 +25,12 @@ REPO = os.environ.get("GITHUB_REPOSITORY") or CONFIG["repo"]
 OWNER = REPO.split("/")[0]
 TOKEN = os.environ.get("GITHUB_TOKEN")
 SITE = CONFIG["homeUrl"].rstrip("/")
+YEAR = datetime.now(TZ).year
 esc = html.escape
+SIGNED_ASSET_RE = re.compile(
+    r"https://private-user-images\.githubusercontent\.com/[^\"'\s]*?"
+    r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})[^\"'\s]*"
+)
 
 
 def api(path):
@@ -49,14 +55,18 @@ def fetch_posts():
                 continue
             body = issue.get("body") or ""
             created = datetime.fromisoformat(issue["created_at"].replace("Z", "+00:00")).astimezone(TZ)
+            html_body = SIGNED_ASSET_RE.sub(
+                r"https://github.com/user-attachments/assets/\1",
+                issue.get("body_html") or "",
+            )
             posts.append({
-                "id": issue["number"],
                 "title": issue["title"],
                 "labels": sorted(l["name"] for l in issue["labels"]),
                 "created": created,
                 "date": created.strftime("%Y-%m-%d"),
                 "body": body,
-                "text": " ".join((issue.get("body_text") or "").split()),                "html": issue.get("body_html") or "",
+                "text": " ".join((issue.get("body_text") or "").split()),
+                "html": html_body,
                 "url": f"/post/{issue['number']}.html",
             })
         if len(batch) < 100:
@@ -74,7 +84,6 @@ def tag_url(label):
 
 
 def layout(title, body, description=CONFIG["subTitle"]):
-    year = datetime.now(TZ).year
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -94,7 +103,7 @@ def layout(title, body, description=CONFIG["subTitle"]):
 <main>
 {body}
 </main>
-<footer>Copyright © {year} <a href="{SITE}">{esc(CONFIG['title'])}</a></footer>
+<footer>Copyright © {YEAR} <a href="{SITE}">{esc(CONFIG['title'])}</a></footer>
 </body>
 </html>
 """
@@ -110,7 +119,7 @@ def post_list(posts):
 
 def tag_links(labels, active=None):
     links = " ".join(
-        f'<a href="{tag_url(l)}"{" class=active" if l == active else ""}>#{esc(l)}</a>' for l in labels
+        f'<a href="{tag_url(l)}"{" class=\"active\"" if l == active else ""}>#{esc(l)}</a>' for l in labels
     )
     return f'<p class="tags">{links}</p>' if labels else ""
 

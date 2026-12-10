@@ -58,7 +58,6 @@ header {
 }
 
 header .title {
-    display: inline-block;
     color: var(--heading);
     font-size: 1.5em;
     font-weight: 700;
@@ -142,10 +141,6 @@ article h1 {
 .content h2 { font-size: 1.35em; }
 .content h3 { font-size: 1.15em; }
 
-.content .markdown-heading .anchor {
-    display: none;
-}
-
 .content p,
 .content ul,
 .content ol {
@@ -165,12 +160,16 @@ article h1 {
     display: none;
 }
 
-.content code {
-    padding: 2px 5px;
-    border-radius: 3px;
+.content code,
+.content pre {
     background: var(--code-bg);
     color: var(--heading);
     font-family: var(--font-mono);
+}
+
+.content code {
+    padding: 2px 5px;
+    border-radius: 3px;
     font-size: 0.9em;
 }
 
@@ -178,9 +177,6 @@ article h1 {
     padding: 14px 16px;
     border: 1px solid var(--border);
     border-radius: 4px;
-    background: var(--code-bg);
-    color: var(--heading);
-    font-family: var(--font-mono);
     font-size: 0.88em;
     line-height: 1.55;
     overflow-x: auto;
@@ -223,7 +219,7 @@ footer {
 }
 
 footer a {
-    color: var(--muted);
+    color: inherit;
 }
 
 @media (max-width: 600px) {
