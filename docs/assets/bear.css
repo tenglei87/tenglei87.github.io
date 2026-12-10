@@ -13,7 +13,6 @@
     --bear-code-bg: #f2f2f2;
     --bear-border: #e5e5e5;
     --bear-blockquote: #555555;
-    --bear-pill-bg: #f6f8fa;
 }
 
 /* Base Layout */
@@ -105,7 +104,7 @@ html body .title-left a.blogTitle:hover {
 }
 
 /* Homepage Intro & Post List */
-html body #content > div:first-child:not(.markdown-body, #taglabel, .bear-post-header) {
+html body #content > div:first-child:not(.markdown-body, .bear-post-header) {
     margin: 0 0 24px !important;
     color: var(--bear-heading);
     font-weight: 600;
@@ -132,6 +131,7 @@ html body nav.SideNav .SideNav-item {
     padding: 5px 0 !important;
     border: none !important;
     background: transparent !important;
+    box-shadow: none !important;
     text-decoration: none !important;
 }
 
@@ -351,53 +351,18 @@ html body #comments {
     margin-top: 32px;
 }
 
-/* Tag Page */
-html body .tagTitle {
-    display: block !important;
-    margin: 0 0 18px;
-    font-size: 1.35em !important;
-    font-weight: 700;
-    color: var(--bear-heading);
-}
-
-html body #taglabel {
+/* Homepage tags */
+.bear-home-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 22px !important;
-}
-
-html body #taglabel .Label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0 !important;
-    padding: 3px 10px 3px 6px !important;
-    border: 1px solid var(--bear-border) !important;
-    border-radius: 4px !important;
-    background: var(--bear-pill-bg) !important;
-    color: var(--bear-text) !important;
-    font-size: 0.88em;
-    font-weight: 400;
-    cursor: pointer;
-}
-
-html body #taglabel .Label:hover {
-    border-color: var(--bear-link) !important;
-    color: var(--bear-link) !important;
-}
-
-html body #taglabel .Counter {
-    padding: 0;
-    background: transparent !important;
-    color: var(--bear-muted) !important;
+    gap: 4px 10px;
+    margin-top: 20px;
     font-size: 0.9em;
 }
 
-html body .notFind {
-    margin: 16px 0 !important;
-    color: var(--bear-muted);
-    font-size: 1em !important;
+.bear-home-tags a[aria-current="page"] {
+    color: var(--bear-heading);
+    font-weight: 600;
 }
 
 /* Footer */

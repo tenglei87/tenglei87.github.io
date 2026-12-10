@@ -18,11 +18,56 @@
         }
     };
 
+    const tagHref = (label) => `/?tag=${encodeURIComponent(label)}`;
+
+    // Homepage: tag list under the posts; ?tag=xxx filters the list
+    function addHomeTags(content) {
+        const list = content.querySelector("nav.SideNav");
+        if (!list) return;
+        const activeTag = new URLSearchParams(location.search).get("tag");
+
+        fetch("/postList.json")
+            .then((res) => (res.ok ? res.json() : null))
+            .then((data) => {
+                if (!data) return;
+                const posts = Object.entries(data)
+                    .filter(([key, p]) => /^P\d+$/.test(key) && p && p.postUrl)
+                    .map(([, p]) => p);
+
+                if (activeTag) {
+                    const items = posts
+                        .filter((p) => Array.isArray(p.labels) && p.labels.includes(activeTag))
+                        .map((p) => {
+                            const item = el("a", { class: "SideNav-item", href: "/" + p.postUrl.replace(/^\/+/, "") });
+                            const titleBox = el("div");
+                            titleBox.appendChild(el("span", { class: "listTitle" }, p.postTitle));
+                            const labels = el("div", { class: "listLabels" });
+                            labels.appendChild(el("span", { class: "Label LabelTime" }, p.createdDate || ""));
+                            item.append(titleBox, labels);
+                            return item;
+                        });
+                    list.replaceChildren(...items);
+                    content.querySelector(".paginate-container")?.remove();
+                }
+
+                const labels = [...new Set(posts.flatMap((p) => p.labels || []))].sort();
+                if (!labels.length) return;
+                const tags = el("div", { class: "bear-home-tags" });
+                for (const label of labels) {
+                    tags.appendChild(el("a", {
+                        href: tagHref(label),
+                        "aria-current": label === activeTag ? "page" : null
+                    }, `#${label}`));
+                }
+                content.appendChild(tags);
+            })
+            .catch(() => {});
+    }
+
     function buildHeader(header, siteTitle, active, extraLinks = []) {
         const nav = el("nav", { class: "bear-nav" });
         const links = [
             { label: "Home", href: "/", current: active === "home" },
-            { label: "Tags", href: "/tag.html#All", current: active === "tag" },
             ...extraLinks,
             { label: "RSS", href: "/rss.xml", external: true }
         ];
@@ -56,12 +101,20 @@
                 if (postBody && Array.isArray(post.labels) && post.labels.length) {
                     const tags = el("div", { class: "bear-post-tags" });
                     for (const label of post.labels) {
-                        tags.appendChild(el("a", { href: `/tag.html#${encodeURIComponent(label)}` }, `#${label}`));
+                        tags.appendChild(el("a", { href: tagHref(label) }, `#${label}`));
                     }
                     postBody.after(tags);
                 }
             })
             .catch(() => {});
+    }
+
+    // Gmeek still generates tag.html; send visitors to the homepage instead
+    if (/\/tag\.html$/.test(location.pathname)) {
+        let tag = "";
+        try { tag = decodeURIComponent(location.hash.slice(1)); } catch (_) {}
+        location.replace(tag && tag !== "All" ? tagHref(tag) : "/");
+        return;
     }
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -85,19 +138,6 @@
             return;
         }
 
-        // Tag page (keep hidden input so Gmeek's setClassDisplay does not throw)
-        const tagTitle = header.querySelector(".tagTitle");
-        if (tagTitle) {
-            const searchInput = header.querySelector(".subnav-search-input");
-            content.prepend(tagTitle);
-            if (searchInput) {
-                searchInput.hidden = true;
-                content.appendChild(searchInput);
-            }
-            buildHeader(header, siteTitle, "tag");
-            return;
-        }
-
         // Homepage: keep any custom Gmeek exlink / singlePage links
         const extraLinks = Array.from(header.querySelectorAll(".title-right > a[href]"))
             .filter((a) => a.id !== "buttonSearch" && a.id !== "buttonRSS")
@@ -107,5 +147,6 @@
                 external: a.getAttribute("target") === "_blank"
             }));
         buildHeader(header, siteTitle, "home", extraLinks);
+        addHomeTags(content);
     });
 })();
