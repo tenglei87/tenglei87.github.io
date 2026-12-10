@@ -266,7 +266,8 @@ html body .markdown-body :is(code, tt) {
     font-size: 0.9em;
 }
 
-html body .markdown-body pre {
+html body .markdown-body pre,
+html body .markdown-body .highlight pre {
     padding: 14px 16px;
     border: 1px solid var(--bear-border);
     border-radius: 4px;
