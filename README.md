@@ -1,6 +1,7 @@
-# Pig Blog :link: https://pig.name 
-### :page_facing_up: [6](https://pig.name/tag.html) 
-### :speech_balloon: 0 
-### :hibiscus: 11195 
-### :alarm_clock: 2026-12-10 17:28:03 
-### Powered by :heart: [Gmeek](https://github.com/Meekdai/Gmeek)
+# Pig Blog
+
+https://pig.name
+
+文章写在本仓库的 Issues 里，GitHub Actions 运行 `build.py` 生成静态页面并部署到 GitHub Pages。
+
+本地预览：`python build.py`，输出在 `docs/`。

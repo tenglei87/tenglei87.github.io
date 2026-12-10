@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Pig Blog generator: GitHub Issues -> static HTML in docs/.
+
+Usage: GITHUB_TOKEN=xxx python build.py   (token optional for public repos)
+"""
+import html
+import json
+import os
+import shutil
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(ROOT, "docs")
+BACKUP = os.path.join(ROOT, "backup")
+TZ = timezone(timedelta(hours=8))
+
+with open(os.path.join(ROOT, "config.json"), encoding="utf-8") as f:
+    CONFIG = json.load(f)
+
+REPO = os.environ.get("GITHUB_REPOSITORY") or CONFIG["repo"]
+OWNER = REPO.split("/")[0]
+TOKEN = os.environ.get("GITHUB_TOKEN")
+SITE = CONFIG["homeUrl"].rstrip("/")
+esc = html.escape
+
+
+def api(path):
+    # "full" media type returns raw markdown (body) and GitHub-rendered HTML (body_html)
+    req = urllib.request.Request(
+        "https://api.github.com" + path,
+        headers={"Accept": "application/vnd.github.full+json", "User-Agent": "pigblog"},
+    )
+    if TOKEN:
+        req.add_header("Authorization", f"Bearer {TOKEN}")
+    with urllib.request.urlopen(req) as res:
+        return json.loads(res.read().decode("utf-8"))
+
+
+def fetch_posts():
+    posts, page = [], 1
+    while True:
+        query = urllib.parse.urlencode({"state": "open", "creator": OWNER, "per_page": 100, "page": page})
+        batch = api(f"/repos/{REPO}/issues?{query}")
+        for issue in batch:
+            if "pull_request" in issue:
+                continue
+            body = issue.get("body") or ""
+            created = datetime.fromisoformat(issue["created_at"].replace("Z", "+00:00")).astimezone(TZ)
+            posts.append({
+                "id": issue["number"],
+                "title": issue["title"],
+                "labels": sorted(l["name"] for l in issue["labels"]),
+                "created": created,
+                "date": created.strftime("%Y-%m-%d"),
+                "body": body,
+                "text": " ".join((issue.get("body_text") or "").split()),                "html": issue.get("body_html") or "",
+                "url": f"/post/{issue['number']}.html",
+            })
+        if len(batch) < 100:
+            break
+        page += 1
+    return sorted(posts, key=lambda p: p["created"], reverse=True)
+
+
+def tag_file(label):
+    return "tag/" + label.replace("/", "-") + ".html"
+
+
+def tag_url(label):
+    return "/" + urllib.parse.quote(tag_file(label))
+
+
+def layout(title, body, description=CONFIG["subTitle"]):
+    year = datetime.now(TZ).year
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(description)}">
+<link rel="icon" href="{esc(CONFIG['favicon'])}">
+<link rel="alternate" type="application/rss+xml" title="{esc(CONFIG['title'])}" href="/rss.xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header>
+<a class="title" href="/">{esc(CONFIG['title'])}</a>
+<nav><a href="/">Home</a> <a href="/rss.xml">RSS</a></nav>
+</header>
+<main>
+{body}
+</main>
+<footer>Copyright © {year} <a href="{SITE}">{esc(CONFIG['title'])}</a></footer>
+</body>
+</html>
+"""
+
+
+def post_list(posts):
+    items = "\n".join(
+        f'<li><time datetime="{p["date"]}">{p["date"]}</time><a href="{p["url"]}">{esc(p["title"])}</a></li>'
+        for p in posts
+    )
+    return f'<ul class="posts">\n{items}\n</ul>'
+
+
+def tag_links(labels, active=None):
+    links = " ".join(
+        f'<a href="{tag_url(l)}"{" class=active" if l == active else ""}>#{esc(l)}</a>' for l in labels
+    )
+    return f'<p class="tags">{links}</p>' if labels else ""
+
+
+def list_page(posts, all_labels, active=None):
+    shown = [p for p in posts if active in p["labels"]] if active else posts
+    body = f'<p class="intro">{esc(CONFIG["subTitle"])}</p>\n{post_list(shown)}\n{tag_links(all_labels, active)}'
+    title = f"#{active} - {CONFIG['title']}" if active else CONFIG["title"]
+    return layout(title, body)
+
+
+def post_page(p):
+    body = f"""<article>
+<h1>{esc(p['title'])}</h1>
+<p class="meta"><time datetime="{p['date']}">{p['date']}</time></p>
+<div class="content">
+{p['html']}
+</div>
+{tag_links(p['labels'])}
+</article>"""
+    summary = p["text"][:120]
+    return layout(f"{p['title']} - {CONFIG['title']}", body, summary or CONFIG["subTitle"])
+
+
+def rss(posts):
+    items = "\n".join(f"""<item>
+<title>{esc(p['title'])}</title>
+<link>{SITE}{p['url']}</link>
+<guid>{SITE}{p['url']}</guid>
+<pubDate>{format_datetime(p['created'])}</pubDate>
+<description>{esc(p['html'])}</description>
+</item>""" for p in posts)
+    return f"""<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+<channel>
+<title>{esc(CONFIG['title'])}</title>
+<link>{SITE}</link>
+<description>{esc(CONFIG['subTitle'])}</description>
+{items}
+</channel>
+</rss>
+"""
+
+
+def write(path, text):
+    full = os.path.join(OUT, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def main():
+    posts = fetch_posts()
+    all_labels = sorted({l for p in posts for l in p["labels"]})
+
+    shutil.rmtree(OUT, ignore_errors=True)
+    shutil.copytree(os.path.join(ROOT, "static"), OUT)
+    write("index.html", list_page(posts, all_labels))
+    for label in all_labels:
+        write(tag_file(label), list_page(posts, all_labels, label))
+    for p in posts:
+        write(p["url"].lstrip("/"), post_page(p))
+    write("rss.xml", rss(posts))
+
+    # Markdown backup of every post, committed back to the repo by the workflow
+    shutil.rmtree(BACKUP, ignore_errors=True)
+    os.makedirs(BACKUP)
+    for p in posts:
+        name = "".join("-" if c in '\\/:*?"<>|' else c for c in p["title"]).strip()
+        with open(os.path.join(BACKUP, f"{name}.md"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(p["body"])
+
+    print(f"Built {len(posts)} posts, {len(all_labels)} tags -> {OUT}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,247 @@
+/* Pig Blog - Bear Blog style */
+
+:root {
+    --width: 720px;
+    --font-main: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", Verdana, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --heading: #222;
+    --text: #444;
+    --muted: #767676;
+    --link: #3273dc;
+    --visited: #8b6fcb;
+    --code-bg: #f2f2f2;
+    --border: #e5e5e5;
+}
+
+body {
+    max-width: var(--width);
+    margin: 0 auto;
+    padding: 28px 20px 44px;
+    font-family: var(--font-main);
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--text);
+    background: #fff;
+    overflow-wrap: break-word;
+}
+
+h1, h2, h3, h4, h5, h6, strong, b {
+    color: var(--heading);
+}
+
+a {
+    color: var(--link);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+}
+
+time {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-style: italic;
+    font-size: 0.9em;
+}
+
+/* Header */
+header {
+    margin-bottom: 28px;
+}
+
+header .title {
+    display: inline-block;
+    color: var(--heading);
+    font-size: 1.5em;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+header .title:hover {
+    text-decoration: none;
+}
+
+header nav {
+    display: flex;
+    gap: 14px;
+    margin-top: 8px;
+    font-size: 0.95em;
+}
+
+/* Homepage */
+.intro {
+    margin: 0 0 24px;
+    color: var(--heading);
+    font-weight: 600;
+}
+
+.posts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.posts li {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 5px 0;
+}
+
+.posts time {
+    flex: 0 0 102px;
+}
+
+.posts a:visited {
+    color: var(--visited);
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin: 20px 0 0;
+    font-size: 0.9em;
+}
+
+.tags .active {
+    color: var(--heading);
+    font-weight: 600;
+}
+
+/* Post */
+article h1 {
+    margin: 0 0 6px;
+    font-size: 1.75em;
+    line-height: 1.3;
+}
+
+.meta {
+    margin: 0 0 24px;
+}
+
+.content {
+    line-height: 1.75;
+}
+
+.content h2,
+.content h3,
+.content h4 {
+    margin: 1.6em 0 0.65em;
+    line-height: 1.35;
+}
+
+.content h2 { font-size: 1.35em; }
+.content h3 { font-size: 1.15em; }
+
+.content .markdown-heading .anchor {
+    display: none;
+}
+
+.content p,
+.content ul,
+.content ol {
+    margin: 0 0 1em;
+}
+
+.content blockquote,
+.content .markdown-alert {
+    margin: 0 0 1em;
+    padding-left: 16px;
+    border-left: 2px solid var(--border);
+    color: #555;
+    font-style: italic;
+}
+
+.content .markdown-alert-title svg {
+    display: none;
+}
+
+.content code {
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: var(--code-bg);
+    color: var(--heading);
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+}
+
+.content pre {
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--code-bg);
+    color: var(--heading);
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    line-height: 1.55;
+    overflow-x: auto;
+}
+
+.content pre code {
+    padding: 0;
+    background: transparent;
+    font-size: inherit;
+}
+
+.content table {
+    width: 100%;
+    margin: 0 0 1em;
+    border-collapse: collapse;
+}
+
+.content th,
+.content td {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+}
+
+.content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+}
+
+.content .task-list-item {
+    list-style: none;
+}
+
+/* Footer */
+footer {
+    margin-top: 48px;
+    text-align: center;
+    font-size: 0.85em;
+    color: var(--muted);
+}
+
+footer a {
+    color: var(--muted);
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 20px 16px 36px;
+    }
+
+    article h1 {
+        font-size: 1.45em;
+    }
+
+    .posts li {
+        flex-direction: column;
+        gap: 2px;
+        padding: 8px 0;
+    }
+
+    .posts time {
+        flex: none;
+    }
+}

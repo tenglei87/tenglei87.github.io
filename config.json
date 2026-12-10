@@ -1,11 +1,7 @@
 {
-    "title":"Pig Blog",
-    "subTitle":"The palest ink is better than the best memory.",
-    "avatarUrl":"https://github.githubassets.com/favicons/favicon.svg",
-    "GMEEK_VERSION":"last",
-    "homeUrl":"https://pig.name",
-    "themeMode":"fix",
-    "nightTheme":"github-light",
-    "showPostSource":0,
-    "allHead":"<link rel='stylesheet' href='/assets/bear.css'><script defer src='/assets/bear.js'></script>"
+    "title": "Pig Blog",
+    "subTitle": "The palest ink is better than the best memory.",
+    "homeUrl": "https://pig.name",
+    "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+    "repo": "tenglei87/tenglei87.github.io"
 }
