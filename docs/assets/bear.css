@@ -1,0 +1,658 @@
+/* Bear Blog (herman.bearblog.dev) minimalist theme for Gmeek */
+
+:root,
+html[data-color-mode="light"] {
+    --bear-width: 720px;
+    --bear-font-main: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", Verdana, sans-serif;
+    --bear-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --bear-bg: #ffffff;
+    --bear-heading: #222222;
+    --bear-text: #444444;
+    --bear-muted: #767676;
+    --bear-link: #3273dc;
+    --bear-visited: #8b6fcb;
+    --bear-code-bg: #f2f2f2;
+    --bear-code-text: #222222;
+    --bear-border: #e5e5e5;
+    --bear-blockquote: #555555;
+    --bear-pill-bg: #f6f8fa;
+}
+
+html[data-color-mode="dark"] {
+    --bear-bg: #01242e;
+    --bear-heading: #eeeeee;
+    --bear-text: #dddddd;
+    --bear-muted: #8fa9b2;
+    --bear-link: #8cc2dd;
+    --bear-visited: #a58fe0;
+    --bear-code-bg: #00171f;
+    --bear-code-text: #dddddd;
+    --bear-border: #173a45;
+    --bear-blockquote: #cccccc;
+    --bear-pill-bg: #06303d;
+}
+
+@media (prefers-color-scheme: dark) {
+    html[data-color-mode="auto"] {
+        --bear-bg: #01242e;
+        --bear-heading: #eeeeee;
+        --bear-text: #dddddd;
+        --bear-muted: #8fa9b2;
+        --bear-link: #8cc2dd;
+        --bear-visited: #a58fe0;
+        --bear-code-bg: #00171f;
+        --bear-code-text: #dddddd;
+        --bear-border: #173a45;
+        --bear-blockquote: #cccccc;
+        --bear-pill-bg: #06303d;
+    }
+}
+
+html {
+    background-color: var(--bear-bg);
+    color: var(--bear-text);
+}
+
+html body {
+    box-sizing: border-box;
+    min-width: 200px;
+    max-width: var(--bear-width);
+    margin: 0 auto;
+    padding: 28px 20px 44px;
+    font-family: var(--bear-font-main);
+    font-size: 16px;
+    line-height: 1.7;
+    text-align: left;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    background-color: var(--bear-bg);
+    color: var(--bear-text);
+}
+
+html body h1,
+html body h2,
+html body h3,
+html body h4,
+html body h5,
+html body h6,
+html body strong,
+html body b {
+    font-family: var(--bear-font-main);
+    color: var(--bear-heading);
+}
+
+html body a {
+    color: var(--bear-link);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+html body a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+html body hr {
+    border: 0;
+    border-top: 1px dashed var(--bear-border);
+    background: transparent;
+    height: 0;
+    margin: 24px 0;
+}
+
+/* Header & Navigation */
+html body #header {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding-bottom: 0;
+    border-bottom: none;
+    margin-bottom: 28px;
+}
+
+html body .avatar {
+    display: none !important;
+}
+
+html body .title-left {
+    display: flex;
+    align-items: center;
+}
+
+html body .title-left a.blogTitle,
+html body .bear-site-title {
+    color: var(--bear-heading) !important;
+    font-family: var(--bear-font-main) !important;
+    font-size: 1.5em !important;
+    font-weight: 700 !important;
+    line-height: 1.25;
+    margin: 0 !important;
+    text-decoration: none !important;
+    vertical-align: baseline;
+}
+
+html body .title-left a.blogTitle:hover,
+html body .bear-site-title:hover {
+    text-decoration: none !important;
+}
+
+html body .bear-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+html body .bear-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.95em;
+}
+
+html body .bear-nav a {
+    color: var(--bear-link);
+    text-decoration: none;
+}
+
+html body .bear-nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+html body .bear-nav a[aria-current="page"] {
+    color: var(--bear-heading);
+    font-weight: 600;
+}
+
+html body .title-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+}
+
+html body .title-right .circle,
+html body .bear-theme-btn {
+    padding: 6px !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    border-radius: 6px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.78;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+html body .title-right .circle:hover,
+html body .bear-theme-btn:hover {
+    opacity: 1;
+    background-color: var(--bear-pill-bg) !important;
+    text-decoration: none;
+}
+
+/* Homepage Intro & Chronological Post List */
+html body #content > div:first-child:not(.markdown-body):not(#taglabel):not(.bear-post-header):not(.bear-tag-bar) {
+    color: var(--bear-text);
+    margin: 0 0 24px 0 !important;
+    line-height: 1.65;
+}
+
+html body nav.SideNav {
+    min-width: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+html body nav.SideNav .SideNav-icon {
+    display: none !important;
+}
+
+html body nav.SideNav .SideNav-item {
+    display: flex !important;
+    flex-direction: row-reverse !important;
+    justify-content: flex-end !important;
+    align-items: baseline !important;
+    gap: 16px;
+    padding: 5px 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--bear-text);
+    text-decoration: none !important;
+}
+
+html body nav.SideNav .SideNav-item:hover,
+html body nav.SideNav .SideNav-item:focus {
+    background: transparent !important;
+}
+
+html body nav.SideNav .SideNav-item > div:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+html body nav.SideNav .SideNav-item .listTitle {
+    color: var(--bear-link);
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.55;
+    font-weight: 400;
+}
+
+html body nav.SideNav .SideNav-item:hover .listTitle {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+html body nav.SideNav .SideNav-item:visited .listTitle {
+    color: var(--bear-visited);
+}
+
+html body nav.SideNav .SideNav-item .listLabels {
+    flex: 0 0 102px;
+    white-space: nowrap;
+    display: flex;
+    align-items: baseline;
+}
+
+html body nav.SideNav .SideNav-item .Label:not(.LabelTime) {
+    display: none !important;
+}
+
+html body nav.SideNav .SideNav-item .LabelTime {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: var(--bear-muted) !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-family: var(--bear-font-mono);
+    font-style: italic;
+    font-size: 0.9em;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* Pagination */
+html body .paginate-container {
+    margin-top: 28px;
+    text-align: left;
+}
+
+html body .pagination a,
+html body .pagination span {
+    border: 1px solid var(--bear-border);
+    background: transparent;
+    color: var(--bear-link);
+    padding: 5px 12px;
+    border-radius: 4px;
+    margin-right: 8px;
+}
+
+html body .pagination span[aria-disabled="true"] {
+    color: var(--bear-muted);
+    opacity: 0.6;
+}
+
+/* Post Page Layout & Reading Typography */
+html body .bear-post-header {
+    margin-bottom: 24px;
+}
+
+html body h1.postTitle {
+    font-size: 1.75em;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--bear-heading);
+    margin: 0 0 6px 0;
+}
+
+html body .bear-post-meta {
+    margin: 0;
+    color: var(--bear-muted);
+    font-family: var(--bear-font-mono);
+    font-style: italic;
+    font-size: 0.9em;
+}
+
+html body .markdown-body {
+    background-color: transparent !important;
+    color: var(--bear-text) !important;
+    font-family: var(--bear-font-main) !important;
+    font-size: 16px;
+    line-height: 1.75;
+}
+
+html body #postBody {
+    border-bottom: 1px dashed var(--bear-border) !important;
+    padding-bottom: 28px;
+}
+
+html body .markdown-body h1,
+html body .markdown-body h2,
+html body .markdown-body h3,
+html body .markdown-body h4,
+html body .markdown-body h5,
+html body .markdown-body h6 {
+    color: var(--bear-heading);
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-top: 1.6em;
+    margin-bottom: 0.65em;
+    line-height: 1.35;
+}
+
+html body .markdown-body h2 {
+    font-size: 1.35em;
+}
+
+html body .markdown-body h3 {
+    font-size: 1.15em;
+}
+
+html body .markdown-body a {
+    color: var(--bear-link);
+    text-decoration: none;
+}
+
+html body .markdown-body a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+html body .markdown-body p,
+html body .markdown-body ul,
+html body .markdown-body ol {
+    margin-top: 0;
+    margin-bottom: 1em;
+}
+
+html body .markdown-body blockquote {
+    border-left: 2px solid var(--bear-border);
+    color: var(--bear-blockquote);
+    padding-left: 16px;
+    margin-left: 0;
+    font-style: italic;
+}
+
+html body .markdown-body code,
+html body .markdown-body tt {
+    font-family: var(--bear-font-mono);
+    font-size: 0.9em;
+    padding: 2px 5px;
+    border-radius: 3px;
+    background-color: var(--bear-code-bg);
+    color: var(--bear-code-text);
+}
+
+html body .markdown-body pre,
+html body .markdown-body .highlight pre,
+html body .markdown-body .snippet-clipboard-content pre {
+    font-family: var(--bear-font-mono);
+    font-size: 0.88em;
+    line-height: 1.55;
+    padding: 14px 16px;
+    border-radius: 4px;
+    background-color: var(--bear-code-bg);
+    color: var(--bear-code-text);
+    border: 1px solid var(--bear-border);
+    overflow-x: auto;
+}
+
+html body .markdown-body pre code {
+    padding: 0;
+    background: transparent;
+}
+
+html body .markdown-body .ClipboardButton {
+    background-color: var(--bear-bg);
+    border: 1px solid var(--bear-border);
+    color: var(--bear-muted);
+    box-shadow: none;
+}
+
+html body .markdown-body .copy-feedback {
+    background-color: var(--bear-heading);
+    color: var(--bear-bg);
+}
+
+html body .markdown-body table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+html body .markdown-body table th,
+html body .markdown-body table td {
+    border: 1px solid var(--bear-border);
+    padding: 6px 10px;
+    background: transparent;
+}
+
+html body .markdown-body table tr {
+    background: transparent;
+    border-top: 1px solid var(--bear-border);
+}
+
+html body .markdown-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+    background: transparent;
+}
+
+html body .markdown-body hr {
+    border: 0;
+    border-top: 1px dashed var(--bear-border);
+    background: transparent;
+    height: 0;
+    margin: 24px 0;
+}
+
+html body .bear-post-tags {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.9em;
+}
+
+html body .bear-post-tags a {
+    color: var(--bear-muted);
+}
+
+html body .bear-post-tags a:hover {
+    color: var(--bear-link);
+}
+
+html body #cmButton {
+    clear: both;
+    width: auto;
+    height: auto;
+    margin-top: 28px;
+    padding: 7px 16px;
+    background: transparent;
+    color: var(--bear-text);
+    border: 1px solid var(--bear-border);
+    border-radius: 4px;
+    font-size: 0.92em;
+    font-weight: 500;
+    box-shadow: none;
+}
+
+html body #cmButton:hover {
+    border-color: var(--bear-link);
+    color: var(--bear-link);
+}
+
+html body #comments {
+    margin-top: 32px;
+}
+
+/* Tag / Search Page */
+html body .bear-tag-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+html body .tagTitle {
+    font-size: 1.35em !important;
+    font-weight: 700;
+    color: var(--bear-heading);
+    margin: 0;
+}
+
+html body .subnav-search {
+    display: flex;
+    align-items: center;
+    width: auto !important;
+    margin: 0 !important;
+    position: relative;
+}
+
+html body .subnav-search-icon {
+    display: none;
+}
+
+html body .subnav-search-input {
+    width: 180px !important;
+    height: 32px !important;
+    padding: 4px 10px !important;
+    font-size: 0.9em;
+    background: transparent !important;
+    color: var(--bear-text) !important;
+    border: 1px solid var(--bear-border) !important;
+    border-radius: 4px 0 0 4px !important;
+    box-shadow: none !important;
+}
+
+html body .subnav-search-input:focus {
+    outline: none;
+    border-color: var(--bear-link) !important;
+}
+
+html body .subnav-search button {
+    height: 32px;
+    padding: 4px 12px !important;
+    font-size: 0.9em;
+    background: var(--bear-pill-bg) !important;
+    color: var(--bear-text) !important;
+    border: 1px solid var(--bear-border) !important;
+    border-left: none !important;
+    border-radius: 0 4px 4px 0 !important;
+    box-shadow: none !important;
+}
+
+html body .subnav-search button:hover {
+    color: var(--bear-link) !important;
+}
+
+html body #taglabel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px !important;
+}
+
+html body #taglabel .Label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 !important;
+    padding: 3px 10px !important;
+    border-radius: 4px !important;
+    border: 1px solid var(--bear-border) !important;
+    background: var(--bear-pill-bg) !important;
+    background-color: var(--bear-pill-bg) !important;
+    color: var(--bear-text) !important;
+    font-size: 0.88em;
+    font-weight: 400;
+    cursor: pointer;
+    box-shadow: none !important;
+}
+
+html body #taglabel .Label:hover {
+    border-color: var(--bear-link) !important;
+    color: var(--bear-link) !important;
+}
+
+html body #taglabel .Label .Counter {
+    background: transparent !important;
+    color: var(--bear-muted) !important;
+    padding: 0;
+    font-size: 0.9em;
+}
+
+html body .notFind {
+    color: var(--bear-muted);
+    font-size: 1em !important;
+    margin: 16px 0 !important;
+}
+
+/* Footer */
+html body #footer {
+    margin-top: 48px;
+    padding: 20px 0 8px;
+    border-top: 1px dashed var(--bear-border);
+    text-align: center;
+    font-size: 0.85em;
+    color: var(--bear-muted);
+}
+
+html body #footer a {
+    color: var(--bear-muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+html body #footer a:hover {
+    color: var(--bear-link);
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    html body {
+        padding: 20px 16px 36px;
+    }
+
+    html body .blogTitle,
+    html body .tagTitle,
+    html body .LabelTime {
+        display: inline-block !important;
+    }
+
+    html body h1.postTitle {
+        font-size: 1.45em;
+    }
+
+    html body nav.SideNav .SideNav-item {
+        flex-direction: column-reverse !important;
+        align-items: flex-start !important;
+        gap: 2px;
+        padding: 8px 0 !important;
+    }
+
+    html body nav.SideNav .SideNav-item .listLabels {
+        flex: none;
+    }
+
+    html body .bear-tag-bar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

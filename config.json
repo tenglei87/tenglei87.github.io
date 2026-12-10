@@ -3,5 +3,6 @@
     "subTitle":"The palest ink is better than the best memory.",
     "avatarUrl":"https://github.githubassets.com/favicons/favicon.svg",
     "GMEEK_VERSION":"last",
-    "homeUrl":"https://pig.name"
+    "homeUrl":"https://pig.name",
+    "allHead":"<link rel='stylesheet' href='/assets/bear.css'><script defer src='/assets/bear.js'></script>"
 }
