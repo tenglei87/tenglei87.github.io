@@ -2,6 +2,6 @@
     "title": "Pig Blog",
     "subTitle": "The palest ink is better than the best memory.",
     "homeUrl": "https://pig.name",
-    "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+    "favicon": "/assets/favicon.svg",
     "repo": "tenglei87/tenglei87.github.io"
 }

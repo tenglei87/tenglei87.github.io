@@ -33,6 +33,32 @@ SIGNED_ASSET_RE = re.compile(
 )
 
 
+def load_inline_css():
+    path = os.path.join(ROOT, "static", "assets", "style.css")
+    with open(path, encoding="utf-8") as f:
+        css = f.read()
+    css = re.sub(r"/\*[\s\S]*?\*/", "", css)
+    css = re.sub(r"\s+", " ", css)
+    css = re.sub(r"\s*([{;,}])\s*", r"\1", css)
+    css = re.sub(r":\s+", ":", css)
+    return css.replace(";}", "}").strip()
+
+
+def load_favicon_href():
+    fav = CONFIG["favicon"]
+    if fav.startswith("/") and fav.endswith(".svg"):
+        path = os.path.join(ROOT, "static", fav.lstrip("/"))
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as f:
+                svg = re.sub(r"\s+", " ", f.read()).strip()
+            return "data:image/svg+xml," + urllib.parse.quote(svg, safe=":/=,()")
+    return fav
+
+
+STYLE = load_inline_css()
+FAVICON_HREF = load_favicon_href()
+
+
 def api(path):
     # "full" media type returns raw markdown (body) and GitHub-rendered HTML (body_html)
     req = urllib.request.Request(
@@ -91,9 +117,9 @@ def layout(title, body, description=CONFIG["subTitle"]):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
-<link rel="icon" href="{esc(CONFIG['favicon'])}">
+<link rel="icon" href="{esc(FAVICON_HREF)}">
 <link rel="alternate" type="application/rss+xml" title="{esc(CONFIG['title'])}" href="/rss.xml">
-<link rel="stylesheet" href="/assets/style.css">
+<style>{STYLE}</style>
 </head>
 <body>
 <header>
