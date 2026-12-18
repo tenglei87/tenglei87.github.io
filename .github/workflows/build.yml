@@ -3,7 +3,7 @@ name: Build blog
 on:
   workflow_dispatch:
   issues:
-    types: [opened, edited, closed, reopened, deleted, labeled, unlabeled]
+    types: [opened, edited, closed, reopened, deleted]
   push:
     branches: [main]
     paths:
@@ -24,6 +24,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main
 
       - name: Build
         run: python3 build.py
