@@ -210,6 +210,42 @@ article h1 {
     list-style: none;
 }
 
+/* Comments */
+.comments {
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 0.95em;
+}
+
+.comments-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+}
+
+.comments-heading h2 {
+    margin: 0;
+    font-size: 1.1em;
+}
+
+.comment {
+    margin-top: 22px;
+}
+
+.comment time {
+    margin-left: 6px;
+    font-style: normal;
+}
+
+.comment p {
+    margin: 4px 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 /* Footer */
 footer {
     margin-top: 48px;

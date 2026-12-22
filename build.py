@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pig Blog generator: GitHub Issues -> static HTML in docs/.
 
-Usage: GITHUB_TOKEN=xxx python build.py   (token optional for public repos)
+Usage: GITHUB_TOKEN=xxx python build.py   (token required to include comments)
 """
 import hashlib
 import html
@@ -61,12 +61,16 @@ STYLE = load_inline_css()
 FAVICON_HREF = load_favicon_href()
 
 
-def api(path):
+def api(path, payload=None):
     # "full" media type returns raw markdown (body) and GitHub-rendered HTML (body_html)
     req = urllib.request.Request(
         "https://api.github.com" + path,
+        data=json.dumps(payload).encode() if payload else None,
         headers={"Accept": "application/vnd.github.full+json", "User-Agent": "pigblog"},
     )
+    if payload:
+        req.add_header("Content-Type", "application/json")
+        req.add_header("Accept", "application/json")
     if TOKEN:
         req.add_header("Authorization", f"Bearer {TOKEN}")
     with urllib.request.urlopen(req, timeout=30) as res:
@@ -89,6 +93,9 @@ def fetch_posts():
             )
             posts.append({
                 "number": issue["number"],
+                "node_id": issue["node_id"],
+                "locked": issue["locked"],
+                "comments": [],
                 "title": issue["title"],
                 "labels": sorted(l["name"] for l in issue["labels"]),
                 "created": created,
@@ -102,6 +109,38 @@ def fetch_posts():
             break
         page += 1
     return sorted(posts, key=lambda p: p["created"], reverse=True)
+
+
+def fetch_comments(posts):
+    # GitHub only exposes moderation status through GraphQL.
+    query = """
+    query($ids: [ID!]!, $after: String) {
+      nodes(ids: $ids) {
+        ... on Issue {
+          id
+          comments(first: 50, after: $after) {
+            nodes { author { login } createdAt bodyText isMinimized }
+            pageInfo { hasNextPage endCursor }
+          }
+        }
+      }
+    }
+    """
+    by_id = {p["node_id"]: p for p in posts}
+    ids = list(by_id)
+    pending = [(ids[i:i + 50], None) for i in range(0, len(ids), 50)]
+    while pending:
+        batch, cursor = pending.pop()
+        result = api("/graphql", {"query": query, "variables": {"ids": batch, "after": cursor}})
+        if result.get("errors"):
+            raise RuntimeError("Could not load GitHub comments")
+        for issue in result["data"]["nodes"]:
+            thread = issue["comments"]
+            comments = by_id[issue["id"]]["comments"]
+            comments.extend(c for c in thread["nodes"] if not c["isMinimized"])
+            page = thread["pageInfo"]
+            if page["hasNextPage"]:
+                pending.append(([issue["id"]], page["endCursor"]))
 
 
 def tag_file(label):
@@ -165,6 +204,28 @@ def list_page(posts, all_labels, active=None):
     return layout(title, body)
 
 
+def comment_section(post):
+    url = f"https://github.com/{REPO}/issues/{post['number']}"
+    action = "在 GitHub 查看讨论" if post["locked"] else "去 GitHub 发表评论"
+    heading = f"评论 ({len(post['comments'])})" if TOKEN else "评论"
+    items = []
+    for comment in post["comments"]:
+        author = (comment["author"] or {}).get("login") or "已注销用户"
+        created = datetime.fromisoformat(comment["createdAt"]).astimezone(TZ)
+        text = comment["bodyText"].strip() or "请在 GitHub 查看原评论"
+        items.append(f"""<div class="comment">
+<strong>{esc(author)}</strong> <time datetime="{created.isoformat()}">{created:%Y-%m-%d %H:%M}</time>
+<p dir="auto">{esc(text)}</p>
+</div>""")
+    return f"""<section class="comments" aria-labelledby="comments-title">
+<div class="comments-heading">
+<h2 id="comments-title">{heading}</h2>
+<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{action} ↗</a>
+</div>
+{''.join(items)}
+</section>"""
+
+
 def post_page(p):
     body = f"""<article>
 <h1>{esc(p['title'])}</h1>
@@ -173,7 +234,8 @@ def post_page(p):
 {p['html']}
 </div>
 {tag_links(p['labels'])}
-</article>"""
+</article>
+{comment_section(p)}"""
     summary = p["text"][:120]
     return layout(f"{p['title']} - {CONFIG['title']}", body, summary or CONFIG["subTitle"])
 
@@ -226,6 +288,8 @@ def sync_backup(posts):
 
 def main():
     posts = fetch_posts()
+    if TOKEN:
+        fetch_comments(posts)
     all_labels = sorted({l for p in posts for l in p["labels"]})
 
     shutil.rmtree(OUT, ignore_errors=True)
@@ -239,7 +303,8 @@ def main():
 
     sync_backup(posts)
 
-    print(f"Built {len(posts)} posts, {len(all_labels)} tags -> {OUT}")
+    count = sum(len(p["comments"]) for p in posts)
+    print(f"Built {len(posts)} posts, {len(all_labels)} tags, {count} visible comments -> {OUT}")
 
 
 if __name__ == "__main__":
