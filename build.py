@@ -155,12 +155,22 @@ def tag_url(label):
     return "/" + urllib.parse.quote(tag_file(label))
 
 
+# Cloudflare injects either the plain beacon URL or a version under beacon.min.js/.
+BEACON = "https://static.cloudflareinsights.com/beacon.min.js"
+CSP = (
+    "script-src 'none'; "
+    f"script-src-elem {BEACON} {BEACON}/; "
+    "connect-src 'self' https://cloudflareinsights.com; "
+    "object-src 'none'; base-uri 'none'; form-action 'none'"
+)
+
+
 def layout(title, body, description=CONFIG["subTitle"]):
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
