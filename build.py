@@ -3,11 +3,13 @@
 
 Usage: GITHUB_TOKEN=xxx python build.py   (token optional for public repos)
 """
+import hashlib
 import html
 import json
 import os
 import re
 import shutil
+import tempfile
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -67,7 +69,7 @@ def api(path):
     )
     if TOKEN:
         req.add_header("Authorization", f"Bearer {TOKEN}")
-    with urllib.request.urlopen(req) as res:
+    with urllib.request.urlopen(req, timeout=30) as res:
         return json.loads(res.read().decode("utf-8"))
 
 
@@ -77,15 +79,16 @@ def fetch_posts():
         query = urllib.parse.urlencode({"state": "open", "creator": OWNER, "per_page": 100, "page": page})
         batch = api(f"/repos/{REPO}/issues?{query}")
         for issue in batch:
-            if "pull_request" in issue:
+            if "pull_request" in issue or issue["user"]["login"].casefold() != OWNER.casefold():
                 continue
             body = issue.get("body") or ""
             created = datetime.fromisoformat(issue["created_at"].replace("Z", "+00:00")).astimezone(TZ)
             html_body = SIGNED_ASSET_RE.sub(
                 r"https://github.com/user-attachments/assets/\1",
-                issue.get("body_html") or "",
+                issue["body_html"] or "",
             )
             posts.append({
+                "number": issue["number"],
                 "title": issue["title"],
                 "labels": sorted(l["name"] for l in issue["labels"]),
                 "created": created,
@@ -102,7 +105,11 @@ def fetch_posts():
 
 
 def tag_file(label):
-    return "tag/" + label.replace("/", "-") + ".html"
+    # Keep existing slugs. Reserve "~" for labels that need a portable filename.
+    safe = re.fullmatch(r"[a-z0-9_-]{1,80}", label)
+    reserved = re.fullmatch(r"con|prn|aux|nul|com[1-9]|lpt[1-9]", label)
+    slug = label if safe and not reserved else "~" + hashlib.sha256(label.encode()).hexdigest()
+    return f"tag/{slug}.html"
 
 
 def tag_url(label):
@@ -114,6 +121,7 @@ def layout(title, body, description=CONFIG["subTitle"]):
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
@@ -129,7 +137,7 @@ def layout(title, body, description=CONFIG["subTitle"]):
 <main>
 {body}
 </main>
-<footer>Copyright © {YEAR} <a href="{SITE}">{esc(CONFIG['title'])}</a></footer>
+<footer>Copyright © {YEAR} <a href="{esc(SITE)}">{esc(CONFIG['title'])}</a></footer>
 </body>
 </html>
 """
@@ -173,8 +181,8 @@ def post_page(p):
 def rss(posts):
     items = "\n".join(f"""<item>
 <title>{esc(p['title'])}</title>
-<link>{SITE}{p['url']}</link>
-<guid>{SITE}{p['url']}</guid>
+<link>{esc(SITE)}{p['url']}</link>
+<guid>{esc(SITE)}{p['url']}</guid>
 <pubDate>{format_datetime(p['created'])}</pubDate>
 <description>{esc(p['html'])}</description>
 </item>""" for p in posts)
@@ -182,7 +190,7 @@ def rss(posts):
 <rss version="2.0">
 <channel>
 <title>{esc(CONFIG['title'])}</title>
-<link>{SITE}</link>
+<link>{esc(SITE)}</link>
 <description>{esc(CONFIG['subTitle'])}</description>
 {items}
 </channel>
@@ -195,6 +203,25 @@ def write(path, text):
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
+
+
+def sync_backup(posts):
+    # Finish writing the new snapshot before retiring older filenames.
+    os.makedirs(BACKUP, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=ROOT) as staging:
+        names = set()
+        for post in posts:
+            title = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "-", post["title"])
+            title = title.encode("utf-8")[:160].decode("utf-8", "ignore").strip(" .")
+            name = f"{post['number']}-{title or 'post'}.md"
+            with open(os.path.join(staging, name), "x", encoding="utf-8", newline="\n") as f:
+                f.write(post["body"])
+            names.add(name)
+        for name in names:
+            os.replace(os.path.join(staging, name), os.path.join(BACKUP, name))
+        for entry in os.scandir(BACKUP):
+            if entry.is_file() and entry.name.endswith(".md") and entry.name not in names:
+                os.remove(entry.path)
 
 
 def main():
@@ -210,13 +237,7 @@ def main():
         write(p["url"].lstrip("/"), post_page(p))
     write("rss.xml", rss(posts))
 
-    # Markdown backup of every post, committed back to the repo by the workflow
-    shutil.rmtree(BACKUP, ignore_errors=True)
-    os.makedirs(BACKUP)
-    for p in posts:
-        name = "".join("-" if c in '\\/:*?"<>|' else c for c in p["title"]).strip()
-        with open(os.path.join(BACKUP, f"{name}.md"), "w", encoding="utf-8", newline="\n") as f:
-            f.write(p["body"])
+    sync_backup(posts)
 
     print(f"Built {len(posts)} posts, {len(all_labels)} tags -> {OUT}")
 
