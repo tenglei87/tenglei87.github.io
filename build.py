@@ -19,6 +19,10 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "docs")
 BACKUP = os.path.join(ROOT, "backup")
 TZ = timezone(timedelta(hours=8))
+CSP = (
+    "script-src 'none'; connect-src 'none'; frame-src 'none'; "
+    "object-src 'none'; base-uri 'none'; form-action 'none'"
+)
 
 with open(os.path.join(ROOT, "config.json"), encoding="utf-8") as f:
     CONFIG = json.load(f)
@@ -62,19 +66,18 @@ FAVICON_HREF = load_favicon_href()
 
 
 def api(path, payload=None):
-    # "full" media type returns raw markdown (body) and GitHub-rendered HTML (body_html)
-    req = urllib.request.Request(
-        "https://api.github.com" + path,
-        data=json.dumps(payload).encode() if payload else None,
-        headers={"Accept": "application/vnd.github.full+json", "User-Agent": "pigblog"},
-    )
-    if payload:
+    # REST returns Markdown, rendered HTML and plain text. GraphQL takes JSON.
+    req = urllib.request.Request("https://api.github.com" + path, headers={"User-Agent": "pigblog"})
+    if payload is not None:
+        req.data = json.dumps(payload).encode()
         req.add_header("Content-Type", "application/json")
         req.add_header("Accept", "application/json")
+    else:
+        req.add_header("Accept", "application/vnd.github.full+json")
     if TOKEN:
         req.add_header("Authorization", f"Bearer {TOKEN}")
     with urllib.request.urlopen(req, timeout=30) as res:
-        return json.loads(res.read().decode("utf-8"))
+        return json.load(res)
 
 
 def fetch_posts():
@@ -85,22 +88,21 @@ def fetch_posts():
         for issue in batch:
             if "pull_request" in issue or issue["user"]["login"].casefold() != OWNER.casefold():
                 continue
-            body = issue.get("body") or ""
-            created = datetime.fromisoformat(issue["created_at"].replace("Z", "+00:00")).astimezone(TZ)
+            created = datetime.fromisoformat(issue["created_at"]).astimezone(TZ)
             html_body = SIGNED_ASSET_RE.sub(
                 r"https://github.com/user-attachments/assets/\1",
                 issue["body_html"] or "",
             )
             posts.append({
                 "number": issue["number"],
-                "node_id": issue["node_id"],
+                "node_id": issue["node_id"] if issue["comments"] else None,
                 "locked": issue["locked"],
                 "comments": [],
                 "title": issue["title"],
-                "labels": sorted(l["name"] for l in issue["labels"]),
+                "labels": sorted(label["name"] for label in issue["labels"]),
                 "created": created,
                 "date": created.strftime("%Y-%m-%d"),
-                "body": body,
+                "body": issue.get("body") or "",
                 "text": " ".join((issue.get("body_text") or "").split()),
                 "html": html_body,
                 "url": f"/post/{issue['number']}.html",
@@ -126,7 +128,7 @@ def fetch_comments(posts):
       }
     }
     """
-    by_id = {p["node_id"]: p for p in posts}
+    by_id = {p["node_id"]: p for p in posts if p["node_id"]}
     ids = list(by_id)
     pending = [(ids[i:i + 50], None) for i in range(0, len(ids), 50)]
     while pending:
@@ -151,21 +153,7 @@ def tag_file(label):
     return f"tag/{slug}.html"
 
 
-def tag_url(label):
-    return "/" + urllib.parse.quote(tag_file(label))
-
-
-# Cloudflare injects either the plain beacon URL or a version under beacon.min.js/.
-BEACON = "https://static.cloudflareinsights.com/beacon.min.js"
-CSP = (
-    "script-src 'none'; "
-    f"script-src-elem {BEACON} {BEACON}/; "
-    "connect-src 'self' https://cloudflareinsights.com; "
-    "object-src 'none'; base-uri 'none'; form-action 'none'"
-)
-
-
-def layout(title, body, description=CONFIG["subTitle"]):
+def layout(title, body, path, description=CONFIG["subTitle"]):
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -174,6 +162,7 @@ def layout(title, body, description=CONFIG["subTitle"]):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
+<link rel="canonical" href="{esc(SITE + path)}">
 <link rel="icon" href="{esc(FAVICON_HREF)}">
 <link rel="alternate" type="application/rss+xml" title="{esc(CONFIG['title'])}" href="/rss.xml">
 <style>{STYLE}</style>
@@ -201,17 +190,20 @@ def post_list(posts):
 
 
 def tag_links(labels, active=None):
-    links = " ".join(
-        f'<a href="{tag_url(l)}"{" class=\"active\"" if l == active else ""}>#{esc(l)}</a>' for l in labels
-    )
-    return f'<p class="tags">{links}</p>' if labels else ""
+    if not labels:
+        return ""
+    links = []
+    for label in labels:
+        current = ' aria-current="page"' if label == active else ""
+        links.append(f'<a href="/{tag_file(label)}"{current}>#{esc(label)}</a>')
+    return f'<p class="tags">{" ".join(links)}</p>'
 
 
 def list_page(posts, all_labels, active=None):
     shown = [p for p in posts if active in p["labels"]] if active else posts
     body = f'<p class="intro">{esc(CONFIG["subTitle"])}</p>\n{post_list(shown)}\n{tag_links(all_labels, active)}'
     title = f"#{active} - {CONFIG['title']}" if active else CONFIG["title"]
-    return layout(title, body)
+    return layout(title, body, "/" + tag_file(active) if active else "/")
 
 
 def comment_section(post):
@@ -247,7 +239,7 @@ def post_page(p):
 </article>
 {comment_section(p)}"""
     summary = p["text"][:120]
-    return layout(f"{p['title']} - {CONFIG['title']}", body, summary or CONFIG["subTitle"])
+    return layout(f"{p['title']} - {CONFIG['title']}", body, p["url"], summary or CONFIG["subTitle"])
 
 
 def rss(posts):
@@ -292,7 +284,7 @@ def sync_backup(posts):
         for name in names:
             os.replace(os.path.join(staging, name), os.path.join(BACKUP, name))
         for entry in os.scandir(BACKUP):
-            if entry.is_file() and entry.name.endswith(".md") and entry.name not in names:
+            if entry.name not in names and re.fullmatch(r"[0-9]+-.+\.md", entry.name) and entry.is_file():
                 os.remove(entry.path)
 
 
@@ -300,7 +292,7 @@ def main():
     posts = fetch_posts()
     if TOKEN:
         fetch_comments(posts)
-    all_labels = sorted({l for p in posts for l in p["labels"]})
+    all_labels = sorted({label for p in posts for label in p["labels"]})
 
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(os.path.join(ROOT, "static"), OUT)
