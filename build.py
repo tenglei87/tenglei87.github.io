@@ -37,6 +37,10 @@ SIGNED_ASSET_RE = re.compile(
     r"https://private-user-images\.githubusercontent\.com/[^\"'\s]*?"
     r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})[^\"'\s]*"
 )
+CLIPBOARD_ATTR_RE = re.compile(r'\s+data-snippet-clipboard-copy-content="[^"]*"')
+IMG_TAG_RE = re.compile(r"<img\s+(?![^>]*\bloading=)")
+INLINED_STATIC = {"assets/style.css"}
+RSS_LIMIT = 20
 
 
 def load_inline_css():
@@ -53,10 +57,12 @@ def load_inline_css():
 def load_favicon_href():
     fav = CONFIG["favicon"]
     if fav.startswith("/") and fav.endswith(".svg"):
-        path = os.path.join(ROOT, "static", fav.lstrip("/"))
+        rel = fav.lstrip("/")
+        path = os.path.join(ROOT, "static", rel)
         if os.path.isfile(path):
             with open(path, encoding="utf-8") as f:
                 svg = re.sub(r"\s+", " ", f.read()).strip()
+            INLINED_STATIC.add(rel)
             return "data:image/svg+xml," + urllib.parse.quote(svg, safe=":/=,()")
     return fav
 
@@ -67,7 +73,10 @@ FAVICON_HREF = load_favicon_href()
 
 def api(path, payload=None):
     # REST returns Markdown, rendered HTML and plain text. GraphQL takes JSON.
-    req = urllib.request.Request("https://api.github.com" + path, headers={"User-Agent": "pigblog"})
+    req = urllib.request.Request(
+        "https://api.github.com" + path,
+        headers={"User-Agent": "pigblog", "X-GitHub-Api-Version": "2022-11-28"},
+    )
     if payload is not None:
         req.data = json.dumps(payload).encode()
         req.add_header("Content-Type", "application/json")
@@ -80,6 +89,12 @@ def api(path, payload=None):
         return json.load(res)
 
 
+def clean_html(raw):
+    out = SIGNED_ASSET_RE.sub(r"https://github.com/user-attachments/assets/\1", raw)
+    out = CLIPBOARD_ATTR_RE.sub("", out)
+    return IMG_TAG_RE.sub('<img loading="lazy" decoding="async" ', out)
+
+
 def fetch_posts():
     posts, page = [], 1
     while True:
@@ -89,10 +104,7 @@ def fetch_posts():
             if "pull_request" in issue or issue["user"]["login"].casefold() != OWNER.casefold():
                 continue
             created = datetime.fromisoformat(issue["created_at"]).astimezone(TZ)
-            html_body = SIGNED_ASSET_RE.sub(
-                r"https://github.com/user-attachments/assets/\1",
-                issue["body_html"] or "",
-            )
+            html_body = clean_html(issue["body_html"] or "")
             posts.append({
                 "number": issue["number"],
                 "node_id": issue["node_id"] if issue["comments"] else None,
@@ -102,7 +114,7 @@ def fetch_posts():
                 "labels": sorted(label["name"] for label in issue["labels"]),
                 "created": created,
                 "date": created.strftime("%Y-%m-%d"),
-                "body": issue.get("body") or "",
+                "body": (issue.get("body") or "").replace("\r\n", "\n"),
                 "text": " ".join((issue.get("body_text") or "").split()),
                 "html": html_body,
                 "url": f"/post/{issue['number']}.html",
@@ -153,7 +165,8 @@ def tag_file(label):
     return f"tag/{slug}.html"
 
 
-def layout(title, body, path, description=CONFIG["subTitle"]):
+def layout(title, body, path=None, description=CONFIG["subTitle"]):
+    canonical = f'\n<link rel="canonical" href="{esc(SITE + path)}">' if path else ""
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -161,8 +174,7 @@ def layout(title, body, path, description=CONFIG["subTitle"]):
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
-<meta name="description" content="{esc(description)}">
-<link rel="canonical" href="{esc(SITE + path)}">
+<meta name="description" content="{esc(description)}">{canonical}
 <link rel="icon" href="{esc(FAVICON_HREF)}">
 <link rel="alternate" type="application/rss+xml" title="{esc(CONFIG['title'])}" href="/rss.xml">
 <style>{STYLE}</style>
@@ -175,7 +187,7 @@ def layout(title, body, path, description=CONFIG["subTitle"]):
 <main>
 {body}
 </main>
-<footer>Copyright © {YEAR} <a href="{esc(SITE)}">{esc(CONFIG['title'])}</a></footer>
+<footer>Copyright © {YEAR} <a href="/">{esc(CONFIG['title'])}</a></footer>
 </body>
 </html>
 """
@@ -192,10 +204,11 @@ def post_list(posts):
 def tag_links(labels, active=None):
     if not labels:
         return ""
-    links = []
-    for label in labels:
-        current = ' aria-current="page"' if label == active else ""
-        links.append(f'<a href="/{tag_file(label)}"{current}>#{esc(label)}</a>')
+    links = [
+        f'<a href="/" aria-current="page">#{esc(label)}</a>'
+        if label == active else f'<a href="/{tag_file(label)}">#{esc(label)}</a>'
+        for label in labels
+    ]
     return f'<p class="tags">{" ".join(links)}</p>'
 
 
@@ -242,20 +255,30 @@ def post_page(p):
     return layout(f"{p['title']} - {CONFIG['title']}", body, p["url"], summary or CONFIG["subTitle"])
 
 
+def not_found_page():
+    body = '<article>\n<h1>404</h1>\n<p>Page not found. <a href="/">Back to home</a>.</p>\n</article>'
+    return layout(f"404 - {CONFIG['title']}", body)
+
+
 def rss(posts):
+    recent = posts[:RSS_LIMIT]
+    last_build = format_datetime(recent[0]["created"] if recent else datetime.now(TZ))
     items = "\n".join(f"""<item>
 <title>{esc(p['title'])}</title>
 <link>{esc(SITE)}{p['url']}</link>
 <guid>{esc(SITE)}{p['url']}</guid>
 <pubDate>{format_datetime(p['created'])}</pubDate>
 <description>{esc(p['html'])}</description>
-</item>""" for p in posts)
+</item>""" for p in recent)
     return f"""<?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
 <title>{esc(CONFIG['title'])}</title>
 <link>{esc(SITE)}</link>
+<atom:link href="{esc(SITE)}/rss.xml" rel="self" type="application/rss+xml"/>
 <description>{esc(CONFIG['subTitle'])}</description>
+<language>zh-CN</language>
+<lastBuildDate>{last_build}</lastBuildDate>
 {items}
 </channel>
 </rss>
@@ -267,6 +290,19 @@ def write(path, text):
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
+
+
+def copy_static():
+    src_root = os.path.join(ROOT, "static")
+    for base, _, files in os.walk(src_root):
+        for name in files:
+            src = os.path.join(base, name)
+            rel = os.path.relpath(src, src_root).replace("\\", "/")
+            if rel in INLINED_STATIC:
+                continue
+            dst = os.path.join(OUT, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(src, dst)
 
 
 def sync_backup(posts):
@@ -295,8 +331,10 @@ def main():
     all_labels = sorted({label for p in posts for label in p["labels"]})
 
     shutil.rmtree(OUT, ignore_errors=True)
-    shutil.copytree(os.path.join(ROOT, "static"), OUT)
+    os.makedirs(OUT, exist_ok=True)
+    copy_static()
     write("index.html", list_page(posts, all_labels))
+    write("404.html", not_found_page())
     for label in all_labels:
         write(tag_file(label), list_page(posts, all_labels, label))
     for p in posts:
